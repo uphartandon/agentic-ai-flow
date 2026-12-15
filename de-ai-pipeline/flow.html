@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From sensor to action: the 15-second flow · Data Engineering + Agentic AI on Azure</title>
+<meta name="description" content="The whole Data Engineering + Agentic AI flow in 15 seconds: Azure data pipeline on the left feeding a Microsoft Foundry agent on the right.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Data Engineering + Agentic AI in 15 seconds">
+<meta property="og:description" content="Azure data pipeline on the left, feeding a Microsoft Foundry maintenance agent on the right. One automated flow, end to end.">
+<meta property="og:url" content="https://uphartandon.github.io/agentic-ai-flow/de-ai-pipeline/flow.html">
+<meta property="og:image" content="https://uphartandon.github.io/agentic-ai-flow/de-ai-pipeline/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root { --bg1:#070d18; --bg2:#0d1a2e; --panel:#0f1a2c; --ink:#eaf1f8; --muted:#8fa3b8; --line:#24354b;
+  --cust:#8fb0e3; --ingest:#5fb0f5; --bronze:#e0a070; --silver:#c3ced9; --gold:#f2c94c; --kb:#f08fbf; --tool:#4cc7bb;
+  --model:#b9a2f0; --alert:#ff8a65; --guard:#f07a72; --agent:#5fb0f5; --data:#e0c067; --obs:#5fd08d; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:radial-gradient(circle at 70% 30%, var(--bg2), var(--bg1) 70%); overflow:hidden; }
+body { display:grid; place-items:center; font-family:"IBM Plex Sans", "Segoe UI", sans-serif; }
+svg { width:100vw; height:100vh; display:block; }
+.title { font:800 40px "Bricolage Grotesque", sans-serif; fill:var(--ink); }
+.subtitle { font:500 18px "IBM Plex Sans", sans-serif; fill:var(--muted); }
+.by { font:600 15px "IBM Plex Sans", sans-serif; fill:var(--muted); text-anchor:end; letter-spacing:.04em; }
+.by tspan.d { fill:#F472B6; } .by tspan.k { fill:#F59E0B; } .by tspan.g { fill:#fff; } .by tspan.f { fill:#5fb0f5; font-weight:700; }
+.rowlabel { font:700 13px "IBM Plex Sans", sans-serif; letter-spacing:.16em; fill:var(--muted); }
+.frame rect { fill:rgba(255,255,255,.025); stroke-width:1.5; stroke-dasharray:8 7; }
+.frame text { font:600 14px "IBM Plex Sans", sans-serif; letter-spacing:.04em; }
+.node rect { fill:var(--panel); stroke-width:2; transition:fill .4s, opacity .4s; }
+.node text.name { font:700 19px "Bricolage Grotesque", sans-serif; fill:var(--ink); text-anchor:middle; }
+.node text.sub { font:500 13.5px "IBM Plex Sans", sans-serif; fill:var(--muted); text-anchor:middle; }
+.node { opacity:.28; transition:opacity .45s; }
+.node.lit { opacity:1; }
+.node.pulse rect { filter:url(#glow); stroke-width:3.5; }
+.node.big text.name { font-size:24px; }
+.edge { fill:none; stroke:var(--line); stroke-width:2.5; transition:stroke .3s, stroke-width .3s, opacity .3s; opacity:.7; }
+.edge.on { stroke-width:4; opacity:1; }
+.particle { filter:url(#pglow); }
+.badge { opacity:0; transform:translateY(8px) scale(.9); transform-box:fill-box; transform-origin:center; transition:opacity .35s, transform .35s cubic-bezier(.2,1.4,.4,1); }
+.badge.show { opacity:1; transform:none; }
+.badge rect { fill:#fff; } .badge text { font:700 14.5px "IBM Plex Sans", sans-serif; fill:#0b1220; text-anchor:middle; }
+.caption rect { fill:rgba(255,255,255,.07); stroke:rgba(255,255,255,.18); }
+.caption text { font:600 21px "IBM Plex Sans", sans-serif; fill:var(--ink); text-anchor:end; }
+.caption text tspan.n { fill:#F59E0B; }
+.stage rect { fill:rgba(255,255,255,.05); stroke:rgba(255,255,255,.14); transition:fill .3s, stroke .3s; }
+.stage text { font:700 17px "IBM Plex Sans", sans-serif; fill:var(--muted); text-anchor:middle; transition:fill .3s; }
+.stage.done rect { fill:rgba(95,176,245,.14); stroke:rgba(95,176,245,.45); } .stage.done text { fill:#cfe6ff; }
+.stage.on rect { fill:#F59E0B; stroke:#F59E0B; } .stage.on text { fill:#1b1204; }
+#scene { transition:opacity .45s; }
+</style>
+</head>
+<body>
+<svg id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated end-to-end flow: Azure data engineering pipeline feeding an AI maintenance agent">
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="pglow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <text class="title" x="30" y="62">From sensor to action</text>
+  <text class="subtitle" x="32" y="96">Azure Data Engineering + Agentic AI · predictive maintenance at Vajra Auto Components</text>
+  <g class="caption" id="caption"><rect x="900" y="34" width="670" height="48" rx="24"/><text x="1548" y="66" id="captext"></text></g>
+  <text class="by" x="1568" y="110">by <tspan class="d">Data</tspan><tspan class="k">K</tspan><tspan class="g">Guruji</tspan><tspan dx="10" fill="rgba(255,255,255,.35)">·</tspan><tspan dx="10">follow</tspan><tspan class="f" dx="6">@Uphar Tandon</tspan></text>
+  <g id="scene">
+    <text class="rowlabel" x="30" y="138">PART 1 · DATA ENGINEERING ON AZURE</text>
+    <text class="rowlabel" x="890" y="138">PART 2 · AGENTIC AI ON MICROSOFT FOUNDRY</text>
+    <line x1="860" y1="150" x2="860" y2="790" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="4 8"/>
+    <text class="rowlabel" x="860" y="814" text-anchor="middle" style="letter-spacing:.08em">PROCESSED DATA FEEDS THE AGENT →</text>
+    <g id="frames"></g><g id="edges"></g><g id="nodes"></g><g id="particles"></g><g id="badges"></g>
+  </g>
+  <g id="stages"></g>
+  <rect x="30" y="888" width="1540" height="4" rx="2" fill="rgba(255,255,255,.1)"/><rect id="progress" x="30" y="888" width="0" height="4" rx="2" fill="#F59E0B"/>
+</svg>
+<script>
+// ---------------------------------------------------------------- layout: left half = data engineering, right half = the agent
+const FRAMES = [
+  { x: 405, y: 165, w: 230, h: 500, label: "Databricks · Delta Lake", color: "--gold" },
+  { x: 880, y: 150, w: 710, h: 625, label: "Microsoft Foundry · Agent Service", color: "--agent" },
+];
+const NODES = {
+  iot:    { x: 30,   y: 200, w: 160, h: 60,  name: "IoT sensors", sub: "2,400 · 1/sec", c: "--cust" },
+  mes:    { x: 30,   y: 290, w: 160, h: 60,  name: "MES logs", sub: "SQL Server", c: "--cust" },
+  sap:    { x: 30,   y: 380, w: 160, h: 60,  name: "SAP ERP", sub: "spares · orders", c: "--cust" },
+  docs:   { x: 30,   y: 470, w: 160, h: 60,  name: "Manuals", sub: "PDF · SOPs", c: "--cust" },
+  eh:     { x: 225,  y: 200, w: 150, h: 70,  name: "Event Hubs", sub: "real-time stream", c: "--ingest" },
+  adf:    { x: 225,  y: 290, w: 150, h: 240, name: "Data Factory", sub: "batch copy", c: "--ingest" },
+  bronze: { x: 425,  y: 200, w: 190, h: 110, name: "🥉 Bronze", sub: "raw · as received", c: "--bronze" },
+  silver: { x: 425,  y: 360, w: 190, h: 110, name: "🥈 Silver", sub: "cleaned · checked", c: "--silver" },
+  gold:   { x: 425,  y: 520, w: 190, h: 110, name: "🥇 Gold", sub: "features · KPIs", c: "--gold" },
+  search: { x: 670,  y: 340, w: 160, h: 70,  name: "AI Search", sub: "manual vectors", c: "--kb" },
+  sql:    { x: 670,  y: 450, w: 160, h: 70,  name: "SQL Warehouse", sub: "serves Gold", c: "--tool" },
+  ml:     { x: 670,  y: 560, w: 160, h: 70,  name: "MLflow model", sub: "anomaly score", c: "--model" },
+  eg:     { x: 670,  y: 670, w: 160, h: 70,  name: "Event Grid", sub: "alert → agent", c: "--alert" },
+  guard:  { x: 900,  y: 660, w: 200, h: 70,  name: "🛡 Guardrails", sub: "Prompt Shields", c: "--guard" },
+  tools:  { x: 900,  y: 440, w: 200, h: 70,  name: "🛠 4 Tools", sub: "Azure Functions", c: "--tool" },
+  agent:  { x: 1160, y: 500, w: 260, h: 120, name: "Maintenance Agent", sub: "Foundry Agent Service", c: "--agent", big: true },
+  model:  { x: 1445, y: 525, w: 130, h: 70,  name: "gpt-5-mini", sub: "reasons", c: "--model" },
+  evals:  { x: 1200, y: 680, w: 180, h: 64,  name: "📊 Evals", sub: "Foundry evaluators", c: "--obs" },
+  wo:     { x: 1160, y: 300, w: 220, h: 70,  name: "SAP work order", sub: "repair scheduled", c: "--data" },
+  teams:  { x: 1160, y: 170, w: 220, h: 70,  name: "Maintenance team", sub: "Teams notification", c: "--cust" },
+};
+const EDGES = {
+  "iot-eh": "M190,230 L225,235", "mes-adf": "M190,320 L225,340", "sap-adf": "M190,410 L225,410", "docs-adf": "M190,500 L225,480",
+  "eh-bronze": "M375,235 L425,240", "adf-bronze": "M375,410 C400,410 400,290 425,290",
+  "bronze-silver": "M455,310 L455,360", "silver-gold": "M455,470 L455,520",
+  "silver-search": "M615,400 L670,375", "gold-sql": "M615,545 C645,545 640,485 670,485",
+  "gold-ml": "M615,595 L670,595", "ml-eg": "M750,630 L750,670",
+  "eg-guard": "M830,705 L900,695", "guard-agent": "M1100,690 C1150,690 1190,660 1190,620",
+  "agent-model": "M1420,560 L1445,560", "agent-tools": "M1160,540 C1130,540 1130,475 1100,475",
+  "tools-sql": "M900,490 L830,485", "tools-search": "M900,455 C865,455 865,375 830,375",
+  "tools-wo": "M1000,440 C1000,380 1100,335 1160,335", "wo-teams": "M1270,300 L1270,240",
+  "agent-evals": "M1290,620 L1290,680",
+};
+
+// ---------------------------------------------------------------- timeline (seconds): [edge, start, spread, particles, travel, reverse]
+const LOOP = 15, FADE_AT = 14.45;
+const EVENTS = [
+  ["iot-eh", 0.0, 1.6, 8, .5], ["mes-adf", .3, .8, 3, .5], ["sap-adf", .45, .8, 3, .5], ["docs-adf", .6, .8, 3, .5],
+  ["eh-bronze", 1.9, 1.2, 6, .6], ["adf-bronze", 2.1, 1.0, 4, .6],
+  ["bronze-silver", 3.5, 1.0, 6, .5], ["silver-gold", 4.6, 1.0, 6, .5],
+  ["silver-search", 5.8, .6, 3, .8], ["gold-ml", 5.9, .6, 3, .5], ["gold-sql", 6.2, .6, 3, .5], ["ml-eg", 7.0, .3, 2, .5],
+  ["eg-guard", 7.9, .2, 2, .6], ["guard-agent", 8.7, .2, 2, .4],
+  ["agent-model", 9.2, .15, 2, .35], ["agent-model", 9.75, .15, 2, .35, true],
+  ["agent-tools", 10.2, .15, 2, .35],
+  ["tools-sql", 10.6, .25, 3, .7], ["tools-search", 10.6, .25, 3, .7], ["tools-sql", 11.45, .2, 2, .6, true], ["tools-search", 11.45, .2, 2, .6, true],
+  ["tools-wo", 12.0, .2, 2, .4], ["wo-teams", 12.6, .2, 2, .4], ["agent-evals", 12.6, .2, 2, .5],
+];
+const BADGES = [
+  [4.1, 545, 495, "✓ quality checks"], [5.15, 545, 648, "✓ features ready"], [6.5, 540, 705, "⚠ CNC-07 · 0.93"],
+  [8.55, 1000, 752, "✓ safe"], [9.6, 1505, 500, "💭 bearing wear?"], [11.35, 1000, 540, "Gold + manual §5.2"],
+  [12.45, 1488, 335, "✓ WO-48213 · 06:00"], [13.05, 1488, 205, "🔔 team notified"], [13.15, 1488, 712, "✓ grounded 5/5"],
+];
+const STAGES = [
+  [0, "Ingest", "Sensors stream in, plant systems copy in"],
+  [1.9, "Store", "Everything lands raw in Bronze on ADLS Gen2"],
+  [3.5, "Process", "Databricks cleans to Silver and builds Gold"],
+  [5.8, "Serve", "Search index, ML anomaly score, alert raised"],
+  [7.9, "Agent", "Guardrails → reason → read Gold + manuals"],
+  [12.0, "Action", "Work order raised, team notified, run evaluated"],
+];
+
+// ---------------------------------------------------------------- build the scene
+const ns = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id);
+const el = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+FRAMES.forEach(f => { const g = el("g", { class: "frame" });
+  g.append(el("rect", { x: f.x, y: f.y, width: f.w, height: f.h, rx: 20, stroke: css(f.color) }), el("text", { x: f.x + 16, y: f.y + 24, fill: css(f.color) }, f.label)); $("frames").append(g); });
+const pathEl = {};
+for (const [id, d] of Object.entries(EDGES)) { pathEl[id] = el("path", { class: "edge", d }); $("edges").append(pathEl[id]); }
+const nodeEl = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const g = el("g", { class: `node${n.big ? " big" : ""}`, id: `n-${id}` });
+  g.append(el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 14, stroke: css(n.c) }));
+  const cy = n.y + n.h / 2;
+  g.append(el("text", { class: "name", x: n.x + n.w / 2, y: cy - 2 }, n.name), el("text", { class: "sub", x: n.x + n.w / 2, y: cy + 19 }, n.sub));
+  nodeEl[id] = g; $("nodes").append(g);
+}
+// when each box lights up: the moment the first particle leaves it or reaches it
+const lit = {};
+const ends = (id, rev) => { const [a, b] = id.split("-"); return rev ? [b, a] : [a, b]; };
+const particles = EVENTS.map(([id, t, spread, n, travel, rev]) => {
+  const [from, to] = ends(id, rev);
+  lit[from] = Math.min(lit[from] ?? 99, t); lit[to] = Math.min(lit[to] ?? 99, t + travel);
+  const len = pathEl[id].getTotalLength(), color = css(NODES[from].c);
+  return Array.from({ length: n }, (_, i) => {
+    const c = el("circle", { class: "particle", r: 6, fill: color, opacity: 0 }); $("particles").append(c);
+    return { c, id, t0: t + (n > 1 ? i * spread / (n - 1) : 0), travel, rev, len };
+  });
+}).flat();
+const badges = BADGES.map(([t, x, y, text]) => {
+  const g = el("g", { class: "badge" }), tx = el("text", { x, y: y + 5 }, text); g.append(tx); $("badges").append(g);
+  const bb = tx.getBBox(); g.insertBefore(el("rect", { x: bb.x - 12, y: bb.y - 6, width: bb.width + 24, height: bb.height + 12, rx: (bb.height + 12) / 2 }), tx);
+  return { g, t };
+});
+const stageW = (1540 - 5 * 12) / 6;
+const stageEls = STAGES.map(([, name], i) => {
+  const g = el("g", { class: "stage" }), x = 30 + i * (stageW + 12);
+  g.append(el("rect", { x, y: 836, width: stageW, height: 40, rx: 20 }), el("text", { x: x + stageW / 2, y: 862 }, `${i + 1} · ${name}`));
+  $("stages").append(g); return g;
+});
+
+// ---------------------------------------------------------------- render one moment (pure function of time, so it loops cleanly and records frame-perfect)
+let lastStage = -1;
+function render(T) {
+  for (const p of particles) {
+    const k = (T - p.t0) / p.travel;
+    if (k < 0 || k > 1) { p.c.setAttribute("opacity", 0); continue; }
+    const e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, pt = pathEl[p.id].getPointAtLength((p.rev ? 1 - e : e) * p.len);
+    p.c.setAttribute("cx", pt.x); p.c.setAttribute("cy", pt.y); p.c.setAttribute("opacity", 1);
+  }
+  for (const [id, path] of Object.entries(pathEl)) {
+    const live = EVENTS.find(([eid, t, s, , tr]) => eid === id && T >= t && T <= t + s + tr);
+    path.classList.toggle("on", !!live);
+    path.style.stroke = live ? css(NODES[ends(id, live[5])[0]].c) : "";
+  }
+  for (const [id, g] of Object.entries(nodeEl)) {
+    const at = lit[id] ?? 99;
+    g.classList.toggle("lit", T >= at); g.classList.toggle("pulse", T >= at && T < at + .7);
+  }
+  badges.forEach(b => b.g.classList.toggle("show", T >= b.t));
+  const s = STAGES.reduce((acc, [t], i) => T >= t ? i : acc, 0);
+  stageEls.forEach((g, i) => { g.classList.toggle("on", i === s); g.classList.toggle("done", i < s); });
+  if (s !== lastStage) {
+    lastStage = s; const cap = $("captext"); cap.textContent = "";
+    cap.append(el("tspan", { class: "n" }, `${s + 1} · ${STAGES[s][1]}  `), el("tspan", {}, STAGES[s][2]));
+  }
+  $("progress").setAttribute("width", Math.min(1, T / FADE_AT) * 1540);
+  $("scene").style.opacity = T > FADE_AT ? 0 : 1;
+}
+
+// ?story=1 plays one loop and flags completion (used to export an MP4); otherwise it loops forever. ?speed=2 for fast checks.
+const params = new URLSearchParams(window.location.search), speed = +params.get("speed") || 1, once = params.has("story");
+document.fonts.ready.then(() => {
+  const start = performance.now() + (once ? 700 : 0);
+  const frame = now => {
+    const raw = Math.max(0, (now - start) / 1000 * speed);
+    if (once && raw >= LOOP - .3) { render(FADE_AT - .01); document.body.dataset.storyDone = "1"; return; }
+    render(raw % LOOP); requestAnimationFrame(frame);
+  };
+  render(0); requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
